@@ -1,0 +1,187 @@
+/* ============================================================
+   PartyOS — Premium layer
+   Material tokens, 3D stage utilities, motion keyframes.
+   Loaded after theme.css so it can extend the brand palette.
+   ============================================================ */
+
+:root {
+  /* Ground — deeper than the old #111 so gold reads hotter against it */
+  --p-ink: #0b0b0c;
+  --p-ink-2: #131316;
+  --p-ink-3: #1c1c20;
+
+  /* Gold is never a flat fill. It is a 3-stop metal. */
+  --p-gold: #c9a227;
+  --p-gold-hi: #f3dfa0;
+  --p-gold-lo: #8c6b14;
+  --p-gold-metal: linear-gradient(
+    135deg,
+    var(--p-gold-lo) 0%,
+    var(--p-gold) 28%,
+    var(--p-gold-hi) 50%,
+    var(--p-gold) 72%,
+    var(--p-gold-lo) 100%
+  );
+
+  /* Light ground */
+  --p-bone: #faf8f3;
+  --p-slate: #6b6963;
+
+  --p-hair: rgba(201, 162, 39, 0.28);
+  --p-hair-light: rgba(11, 11, 12, 0.09);
+
+  --p-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --p-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---------- Material utilities ---------- */
+
+.p-metal-text {
+  background: var(--p-gold-metal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.p-metal-fill {
+  background: var(--p-gold-metal);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 10px 30px -10px rgba(201, 162, 39, 0.55);
+}
+
+/* Wide-tracked micro caps — the utility voice of the page */
+.p-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.p-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Film grain — 4% opacity, the difference between "dark" and "cinematic" */
+.p-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- 3D stage ---------- */
+
+.p-scene {
+  perspective: 1500px;
+  perspective-origin: 50% 44%;
+}
+
+.p-3d {
+  transform-style: preserve-3d;
+}
+
+.p-face-backface {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Perspective floor the prism stands on */
+.p-floor {
+  background-image:
+    linear-gradient(rgba(201, 162, 39, 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 162, 39, 0.16) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse 55% 62% at 50% 42%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 55% 62% at 50% 42%, #000 0%, transparent 78%);
+}
+
+/* Specular sweep across a polished face */
+.p-specular {
+  background: linear-gradient(
+    115deg,
+    transparent 28%,
+    rgba(243, 223, 160, 0.14) 46%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(243, 223, 160, 0.14) 54%,
+    transparent 72%
+  );
+  background-size: 260% 260%;
+  animation: p-sweep 7s var(--p-ease-io) infinite;
+}
+
+@keyframes p-sweep {
+  0% { background-position: 130% 0; }
+  55%, 100% { background-position: -30% 0; }
+}
+
+/* Ambient motes drifting in the stage */
+@keyframes p-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+  50% { transform: translate3d(10px, -26px, 40px); opacity: 0.7; }
+}
+
+.p-mote {
+  animation: p-drift 11s var(--p-ease-io) infinite;
+}
+
+/* Slow cinematic push on the hero plate */
+@keyframes p-kenburns {
+  0% { transform: scale(1.06) translate3d(0, 0, 0); }
+  100% { transform: scale(1.16) translate3d(-1.2%, -1.4%, 0); }
+}
+
+.p-kenburns {
+  animation: p-kenburns 26s var(--p-ease-io) infinite alternate;
+}
+
+/* Scroll cue */
+@keyframes p-cue {
+  0% { transform: translateY(0); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(11px); opacity: 0; }
+}
+
+.p-cue-dot {
+  animation: p-cue 2.1s var(--p-ease-io) infinite;
+}
+
+/* Hairline that draws in from the left */
+.p-draw {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.75s var(--p-ease);
+}
+
+.group:hover .p-draw,
+.p-draw-in {
+  transform: scaleX(1);
+}
+
+/* Focus ring — visible, gold, never removed */
+.p-focus:focus-visible {
+  outline: 2px solid var(--p-gold-hi);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .p-specular,
+  .p-mote,
+  .p-kenburns,
+  .p-cue-dot {
+    animation: none !important;
+  }
+  .p-draw {
+    transform: scaleX(1);
+    transition: none;
+  }
+}
